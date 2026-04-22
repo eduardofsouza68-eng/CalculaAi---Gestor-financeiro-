@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculaAí - Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); }
+        @keyframes pulse-soft {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .btn-apoio { animation: pulse-soft 2s infinite; }
+    </style>
+</head>
+<body class="pb-10">
+
+    <div class="max-w-md mx-auto p-4">
+        <header class="flex justify-between items-center my-6">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tighter italic">Calcula<span class="text-indigo-600">Aí</span></h1>
+                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Controle de Bolso</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="limparDados()" class="text-[10px] font-bold text-rose-500 uppercase border border-rose-200 px-3 py-1 rounded-full hover:bg-rose-50">Zerar</button>
+                <button onclick="exportarRelatorio()" class="bg-indigo-600 text-white p-2 rounded-xl shadow-lg shadow-indigo-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 p-5 rounded-[2rem] mb-6 text-center shadow-sm">
+            <h4 class="text-amber-700 font-extrabold text-xs uppercase tracking-widest mb-2">Apoie o Projeto 🚀</h4>
+            <p class="text-slate-600 text-xs mb-4 leading-relaxed px-4">Este app é gratuito! Ajude para continuarmos trazendo melhorias.</p>
+            <a href="https://mpago.la/19N2TqB" target="_blank" class="btn-apoio inline-block w-full bg-amber-500 text-white font-black py-4 rounded-2xl shadow-lg shadow-amber-200 hover:bg-amber-600 transition-all text-sm">
+                ☕ APOIAR AGORA
+            </a>
+        </div>
+
+        <div id="card-principal" class="bg-indigo-600 p-8 rounded-[2.5rem] card-shadow mb-6 text-white transition-all duration-500 relative overflow-hidden">
+            <div class="relative z-10">
+                <p class="opacity-80 text-xs font-bold uppercase tracking-widest mb-1">Saldo Disponível</p>
+                <h2 id="saldo-total" class="text-4xl font-black mb-6 tracking-tight">R$ 0,00</h2>
+                
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[10px] font-black uppercase tracking-wider opacity-90">
+                        <span>Consumo da Receita</span>
+                        <span id="porcentagem-uso">0%</span>
+                    </div>
+                    <div class="w-full bg-indigo-900/30 rounded-full h-2">
+                        <div id="barra-progresso" class="bg-white h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-white/10 text-center">
+                    <div>
+                        <p class="text-[9px] opacity-60 uppercase font-bold">Ganhos</p>
+                        <p id="resumo-receita" class="font-bold text-sm text-emerald-300">R$ 0,00</p>
+                    </div>
+                    <div>
+                        <p class="text-[9px] opacity-60 uppercase font-bold">Gastos</p>
+                        <p id="resumo-gastos" class="font-bold text-sm text-rose-300">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-[2rem] card-shadow mb-8 border border-slate-100">
+            <div class="space-y-3">
+                <input id="desc" type="text" placeholder="O que é?" class="w-full p-4 bg-slate-50 rounded-2xl text-sm focus:ring-2 ring-indigo-500 outline-none border-none">
+                <div class="flex gap-2">
+                    <input id="valor" type="number" placeholder="R$ 0,00" class="w-1/2 p-4 bg-slate-50 rounded-2xl text-sm focus:ring-2 ring-indigo-500 outline-none border-none">
+                    <select id="tipo" class="w-1/2 p-4 bg-slate-50 rounded-2xl text-sm font-bold text-slate-600 outline-none border-none">
+                        <option value="gastos">🔻 Gasto</option>
+                        <option value="receita">⬆️ Receita</option>
+                    </select>
+                </div>
+                <button onclick="adicionar()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 active:scale-95 transition-all text-xs tracking-widest uppercase">Salvar</button>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-4 px-2">
+            <h3 class="font-black text-slate-800 text-lg tracking-tight">Histórico</h3>
+            <select id="filtro-tipo" onchange="atualizarUI()" class="bg-transparent text-[10px] font-black text-indigo-600 uppercase outline-none cursor-pointer">
+                <option value="todos">Tudo</option>
+                <option value="receita">Entradas</option>
+                <option value="gastos">Saídas</option>
+            </select>
+        </div>
+
+        <div id="lista-transacoes" class="space-y-3"></div>
+    </div>
+
+    <script>
+        let transacoes = JSON.parse(localStorage.getItem('calcula_ai_final')) || [];
+
+        function adicionar() {
+            const desc = document.getElementById('desc').value;
+            const valor = document.getElementById('valor').value;
+            const tipo = document.getElementById('tipo').value;
+
+            if (!desc || !valor) {
+                alert("Preencha a descrição e o valor!");
+                return;
+            }
+
+            const novaTransacao = {
+                id: Date.now(),
+                desc: desc,
+                valor: parseFloat(valor),
+                tipo: tipo,
+                data: new Date().toLocaleDateString('pt-BR')
+            };
+
+            transacoes.unshift(novaTransacao);
+            localStorage.setItem('calcula_ai_final', JSON.stringify(transacoes));
+            
+            document.getElementById('desc').value = '';
+            document.getElementById('valor').value = '';
+            atualizarUI();
+        }
+
+        function remover(id) {
+            if(confirm("Deseja apagar este registro?")) {
+                transacoes = transacoes.filter(t => t.id !== id);
+                localStorage.setItem('calcula_ai_final', JSON.stringify(transacoes));
+                atualizarUI();
+            }
+        }
+
+        function atualizarUI() {
+            const filtro = document.getElementById('filtro-tipo').value;
+            const lista = document.getElementById('lista-transacoes');
+            const saldoTxt = document.getElementById('saldo-total');
+            const resReceita = document.getElementById('resumo-receita');
+            const resGastos = document.getElementById('resumo-gastos');
+            const barra = document.getElementById('barra-progresso');
+            const percTxt = document.getElementById('porcentagem-uso');
+            const card = document.getElementById('card-principal');
+
+            lista.innerHTML = '';
+            let tReceita = 0;
+            let tGastos = 0;
+
+            transacoes.forEach(t => {
+                // Cálculos de totais (sempre sobre todos os dados)
+                if (t.tipo === 'receita') tReceita += t.valor;
+                else tGastos += t.valor;
+
+                // Renderização com filtro
+                if (filtro === 'todos' || t.tipo === filtro) {
+                    const icone = t.tipo === 'receita' ? '⬆️' : '🔻';
+                    const corIcone = t.tipo === 'receita' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600';
+                    const corValor = t.tipo === 'receita' ? 'text-emerald-500' : 'text-rose-500';
+                    
+                    const div = document.createElement('div');
+                    div.className = "bg-white p-4 rounded-2xl flex justify-between items-center shadow-sm border border-slate-50";
+                    div.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg ${corIcone}">
+                                ${icone}
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">${t.desc}</p>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">${t.data}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-black text-sm ${corValor}">R$ ${t.valor.toFixed(2)}</span>
+                            <button onclick="remover(${t.id})" class="text-slate-200 hover:text-rose-500 transition">✕</button>
+                        </div>
+                    `;
+                    lista.appendChild(div);
+                }
+            });
+
+            const saldo = tReceita - tGastos;
+            saldoTxt.innerText = "R$ " + saldo.toFixed(2);
+            resReceita.innerText = "R$ " + tReceita.toFixed(2);
+            resGastos.innerText = "R$ " + tGastos.toFixed(2);
+
+            const percentual = tReceita > 0 ? Math.min((tGastos / tReceita) * 100, 100) : 0;
+            barra.style.width = percentual + "%";
+            percTxt.innerText = Math.round(percentual) + "%";
+
+            // Cor do card principal
+            card.classList.remove('bg-indigo-600', 'bg-rose-600', 'bg-slate-900');
+            if (saldo > 0) card.classList.add('bg-indigo-600');
+            else if (saldo < 0) card.classList.add('bg-rose-600');
+            else card.classList.add('bg-slate-900');
+            
+            if (transacoes.length === 0) {
+                lista.innerHTML = '<p class="text-center text-slate-400 py-10 text-[10px] font-black uppercase">Nenhum registro</p>';
+            }
+        }
+
+        function limparDados() {
+            if (confirm("Isso apagará todo o histórico. Continuar?")) {
+                transacoes = [];
+                localStorage.setItem('calcula_ai_final', JSON.stringify(transacoes));
+                atualizarUI();
+            }
+        }
+
+        function exportarRelatorio() {
+            const saldo = document.getElementById('saldo-total').innerText;
+            const texto = "📊 *CalculaAí - Resumo*\n💰 Saldo: " + saldo + "\n\nApoie o projeto: https://mpago.la/19N2TqB";
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("Resumo copiado com sucesso!");
+            });
+        }
+
+        atualizarUI();
+    </script>
+</body>
+</html>
